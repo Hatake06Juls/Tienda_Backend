@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class ProductoService {
@@ -13,23 +14,22 @@ public class ProductoService {
     @Autowired
     private ProductoRepository productoRepository;
 
-    // 1. CONSULTA (READ)
     public List<ProductoModel> listarProductos() {
         return productoRepository.findAll();
     }
 
-    // 2. CREACIÓN (CREATE)
+    public Optional<ProductoModel> buscarPorId(Integer id) {
+        return productoRepository.findById(id);
+    }
+
     public ProductoModel guardarProducto(ProductoModel producto) {
         return productoRepository.save(producto);
     }
 
-    // 3. ACTUALIZACIÓN (UPDATE)
     public ProductoModel actualizarProducto(Integer id, ProductoModel datos) {
-        // Busca el producto en MySQL por su ID; si no existe, lanza un error controlado
         ProductoModel existente = productoRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Producto no encontrado con ID: " + id));
 
-        // Actualizar los datos del producto encontrado con los valores nuevos
         existente.setNombre(datos.getNombre());
         existente.setPrecio(datos.getPrecio());
         existente.setColor(datos.getColor());
@@ -47,11 +47,9 @@ public class ProductoService {
             existente.setCategoria(datos.getCategoria());
         }
 
-        // Guardar los cambios actualizados en MySQL
         return productoRepository.save(existente);
     }
 
-    // 4. ELIMINACIÓN DELETE
     public void eliminarProducto(Integer id) {
         productoRepository.deleteById(id);
     }
